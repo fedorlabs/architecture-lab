@@ -20,6 +20,7 @@ patterns/
   factory/
   observer/
   chain-of-responsibility/
+  decorator/
 
 src/Modules/
   Payments/
@@ -52,6 +53,7 @@ deploy/k8s/
 | Factory | создание платежного метода | размазывание `new` и `match` по приложению |
 | Observer | реакции на `OrderCreated` | независимые side effects после заказа |
 | Chain of Responsibility | валидация заказа перед оплатой | рост независимых проверок и разные failure policies |
+| Decorator | отправка писем с логированием, метриками и защитой от дублей | cross-cutting логика расползается по сервису |
 
 ## Запуск
 
@@ -116,7 +118,6 @@ make k8s-load-minikube
 
 ## Roadmap
 
-- Decorator: логирование, кеширование и метрики вокруг сервиса отправки писем.
 - Symfony EventDispatcher vs hand-written Observer.
 - Messenger: async side effects, retry, idempotency.
 - CQRS: разделение write/read модели только после появления боли.

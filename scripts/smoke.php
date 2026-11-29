@@ -24,10 +24,13 @@ use ArchitectureLab\Patterns\Factory\Production\PaymentGatewayRegistry;
 use ArchitectureLab\Patterns\Observer\Production\AuditLogSubscriber;
 use ArchitectureLab\Patterns\Observer\Production\EventBus;
 use ArchitectureLab\Patterns\Observer\Production\OrderCreated;
+use ArchitectureLab\Patterns\Observer\Symfony\AuditLogSubscriber as SymfonyAuditLogSubscriber;
+use ArchitectureLab\Patterns\Observer\Symfony\OrderCreated as SymfonyOrderCreated;
 use ArchitectureLab\Patterns\Strategy\Production\BlackFridayDiscount;
 use ArchitectureLab\Patterns\Strategy\Production\ConfiguredDiscountCalculator;
 use ArchitectureLab\Patterns\Strategy\Production\DiscountRegistry;
 use ArchitectureLab\Patterns\Strategy\Production\VipDiscount;
+use Symfony\Component\EventDispatcher\EventDispatcher;
 
 $order = new Order('ord_1001', 10_000, 'vip', false);
 
@@ -65,6 +68,11 @@ $event_bus = new EventBus([
 ]);
 $event_bus->dispatch(new OrderCreated($order->id()));
 
+$symfony_log = new NotificationLog();
+$symfony_dispatcher = new EventDispatcher();
+$symfony_dispatcher->addSubscriber(new SymfonyAuditLogSubscriber($symfony_log));
+$symfony_dispatcher->dispatch(new SymfonyOrderCreated($order->id()), SymfonyOrderCreated::NAME);
+
 $metrics_registry = new MetricsRegistry();
 $mailer_stack = new MailerStack(new SmtpMailer($notification_log), $notification_log, $metrics_registry);
 $mailer = $mailer_stack->build(['logging', 'deduplication', 'metrics']);
@@ -78,3 +86,4 @@ echo 'validation=' . ($validation_pipeline->validate($order)->isValid() ? 'valid
 echo 'payment=' . $payment_processor->process(new PaymentCommand('card', $order->total())) . PHP_EOL;
 echo 'mail_sent=' . ($metrics_registry->counters()['mailer.sent'] ?? 0) . PHP_EOL;
 echo 'events=' . implode(',', $notification_log->messages()) . PHP_EOL;
+echo 'symfony_events=' . implode(',', $symfony_log->messages()) . PHP_EOL;

@@ -118,7 +118,6 @@ make k8s-load-minikube
 
 ## Roadmap
 
-- Symfony EventDispatcher vs hand-written Observer.
 - Messenger: async side effects, retry, idempotency.
 - CQRS: разделение write/read модели только после появления боли.
 - SQL: индексы, блокировки, конкурентные сценарии, `EXPLAIN ANALYZE`.

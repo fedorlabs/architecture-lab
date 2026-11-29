@@ -21,6 +21,7 @@ patterns/
   observer/
   chain-of-responsibility/
   decorator/
+  messenger/
 
 src/Modules/
   Payments/
@@ -54,6 +55,7 @@ deploy/k8s/
 | Observer | реакции на `OrderCreated` | независимые side effects после заказа |
 | Chain of Responsibility | валидация заказа перед оплатой | рост независимых проверок и разные failure policies |
 | Decorator | отправка писем с логированием, метриками и защитой от дублей | cross-cutting логика расползается по сервису |
+| Messenger | асинхронные side effects после заказа | checkout ждет письма и счета, падает вместе с ними |
 
 ## Запуск
 
@@ -118,7 +120,6 @@ make k8s-load-minikube
 
 ## Roadmap
 
-- Messenger: async side effects, retry, idempotency.
 - CQRS: разделение write/read модели только после появления боли.
 - SQL: индексы, блокировки, конкурентные сценарии, `EXPLAIN ANALYZE`.
 - Legacy refactoring: controller -> service -> strategy/factory/events -> production module.

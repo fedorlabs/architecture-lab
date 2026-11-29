@@ -21,6 +21,10 @@ use ArchitectureLab\Patterns\Factory\Production\CardGateway;
 use ArchitectureLab\Patterns\Factory\Production\CryptoGateway;
 use ArchitectureLab\Patterns\Factory\Production\PaymentFactory;
 use ArchitectureLab\Patterns\Factory\Production\PaymentGatewayRegistry;
+use ArchitectureLab\Patterns\Messenger\Production\InvoiceGenerationRequested;
+use ArchitectureLab\Patterns\Messenger\Production\MessengerFactory;
+use ArchitectureLab\Patterns\Messenger\Production\OrderConfirmationRequested;
+use ArchitectureLab\Patterns\Messenger\Production\ProcessedMessageRegistry;
 use ArchitectureLab\Patterns\Observer\Production\AuditLogSubscriber;
 use ArchitectureLab\Patterns\Observer\Production\EventBus;
 use ArchitectureLab\Patterns\Observer\Production\OrderCreated;
@@ -81,9 +85,23 @@ $email = new EmailMessage('customer@example.com', 'Order ord_1001 confirmed', 'T
 $mailer->send($email);
 $mailer->send($email);
 
+$messenger_log = new NotificationLog();
+$messenger = MessengerFactory::create($messenger_log, new ProcessedMessageRegistry());
+
+// dispatch() ничего не выполняет: сообщения уходят в транспорт.
+// Дубликат отправляем сознательно — обработчик отсечет его по messageId.
+$confirmation = new OrderConfirmationRequested('msg-1', $order->id(), 'customer@example.com');
+$messenger->bus->dispatch($confirmation);
+$messenger->bus->dispatch($confirmation);
+$messenger->bus->dispatch(new InvoiceGenerationRequested('msg-2', $order->id()));
+
+// В бою это отдельный процесс `messenger:consume`; здесь — секундный прогон.
+$messenger->worker->run(['sleep' => 1_000, 'time_limit' => 1]);
+
 echo 'discount=' . $discount_calculator->calculate($order) . PHP_EOL;
 echo 'validation=' . ($validation_pipeline->validate($order)->isValid() ? 'valid' : 'invalid') . PHP_EOL;
 echo 'payment=' . $payment_processor->process(new PaymentCommand('card', $order->total())) . PHP_EOL;
 echo 'mail_sent=' . ($metrics_registry->counters()['mailer.sent'] ?? 0) . PHP_EOL;
 echo 'events=' . implode(',', $notification_log->messages()) . PHP_EOL;
 echo 'symfony_events=' . implode(',', $symfony_log->messages()) . PHP_EOL;
+echo 'messenger=' . implode(',', $messenger_log->messages()) . PHP_EOL;

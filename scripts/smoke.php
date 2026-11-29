@@ -13,6 +13,12 @@ use ArchitectureLab\Patterns\ChainOfResponsibility\Production\HasItemsRule;
 use ArchitectureLab\Patterns\ChainOfResponsibility\Production\OrderValidationPipeline;
 use ArchitectureLab\Patterns\ChainOfResponsibility\Production\PositiveTotalRule;
 use ArchitectureLab\Patterns\ChainOfResponsibility\Production\RiskCustomerRule;
+use ArchitectureLab\Patterns\Cqrs\Production\CancelOrderCommand;
+use ArchitectureLab\Patterns\Cqrs\Production\CqrsFactory;
+use ArchitectureLab\Patterns\Cqrs\Production\GetOrderListQuery;
+use ArchitectureLab\Patterns\Cqrs\Production\Order as WriteOrder;
+use ArchitectureLab\Patterns\Cqrs\Production\OrderListItem;
+use ArchitectureLab\Patterns\Cqrs\Production\PlaceOrderCommand;
 use ArchitectureLab\Patterns\Decorator\Production\EmailMessage;
 use ArchitectureLab\Patterns\Decorator\Production\MailerStack;
 use ArchitectureLab\Patterns\Decorator\Production\MetricsRegistry;
@@ -98,6 +104,18 @@ $messenger->bus->dispatch(new InvoiceGenerationRequested('msg-2', $order->id()))
 // В бою это отдельный процесс `messenger:consume`; здесь — секундный прогон.
 $messenger->worker->run(['sleep' => 1_000, 'time_limit' => 1]);
 
+$cqrs = CqrsFactory::create();
+$cqrs->commandBus->dispatch(new PlaceOrderCommand('ord_2001', 'cust_1', 5_000));
+$cqrs->commandBus->dispatch(new PlaceOrderCommand('ord_2002', 'cust_2', 7_000));
+$cqrs->commandBus->dispatch(new CancelOrderCommand('ord_2002'));
+
+/** @var list<OrderListItem> $board_items */
+$board_items = $cqrs->queryBus->ask(new GetOrderListQuery());
+$board_statuses = array_map(static fn (OrderListItem $item): string => $item->status, $board_items);
+
+/** @var list<OrderListItem> $active_items */
+$active_items = $cqrs->queryBus->ask(new GetOrderListQuery(WriteOrder::STATUS_PLACED));
+
 echo 'discount=' . $discount_calculator->calculate($order) . PHP_EOL;
 echo 'validation=' . ($validation_pipeline->validate($order)->isValid() ? 'valid' : 'invalid') . PHP_EOL;
 echo 'payment=' . $payment_processor->process(new PaymentCommand('card', $order->total())) . PHP_EOL;
@@ -105,3 +123,4 @@ echo 'mail_sent=' . ($metrics_registry->counters()['mailer.sent'] ?? 0) . PHP_EO
 echo 'events=' . implode(',', $notification_log->messages()) . PHP_EOL;
 echo 'symfony_events=' . implode(',', $symfony_log->messages()) . PHP_EOL;
 echo 'messenger=' . implode(',', $messenger_log->messages()) . PHP_EOL;
+echo 'cqrs=' . implode(',', $board_statuses) . ',active=' . count($active_items) . PHP_EOL;

@@ -22,6 +22,7 @@ patterns/
   chain-of-responsibility/
   decorator/
   messenger/
+  cqrs/
 
 src/Modules/
   Payments/
@@ -56,6 +57,7 @@ deploy/k8s/
 | Chain of Responsibility | валидация заказа перед оплатой | рост независимых проверок и разные failure policies |
 | Decorator | отправка писем с логированием, метриками и защитой от дублей | cross-cutting логика расползается по сервису |
 | Messenger | асинхронные side effects после заказа | checkout ждет письма и счета, падает вместе с ними |
+| CQRS | разделение записи и чтения заказов | отчеты конфликтуют с инвариантами write-модели |
 
 ## Запуск
 
@@ -120,6 +122,5 @@ make k8s-load-minikube
 
 ## Roadmap
 
-- CQRS: разделение write/read модели только после появления боли.
 - SQL: индексы, блокировки, конкурентные сценарии, `EXPLAIN ANALYZE`.
 - Legacy refactoring: controller -> service -> strategy/factory/events -> production module.

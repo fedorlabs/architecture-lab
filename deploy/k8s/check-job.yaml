@@ -1,0 +1,15 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: architecture-lab-check
+  namespace: architecture-lab
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: check
+          image: architecture-lab:local
+          imagePullPolicy: Never
+          command: ["composer", "check"]

@@ -1,0 +1,23 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  pull_request:
+
+jobs:
+  composer-check:
+    name: Composer Check
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build CI image
+        run: docker build --target app -t architecture-lab:ci .
+
+      - name: Run checks
+        run: docker run --rm architecture-lab:ci composer check

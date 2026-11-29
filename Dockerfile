@@ -1,0 +1,27 @@
+FROM php:8.3-cli AS base
+
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+
+WORKDIR /app
+
+ENV COMPOSER_HOME=/tmp/composer
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends git unzip zip \
+    && rm -rf /var/lib/apt/lists/*
+
+FROM base AS dev
+
+CMD ["php", "-v"]
+
+FROM base AS app
+
+COPY composer.json composer.lock ./
+
+RUN composer install --no-interaction --prefer-dist --no-progress --no-autoloader
+
+COPY . .
+
+RUN composer dump-autoload
+
+CMD ["composer", "check"]

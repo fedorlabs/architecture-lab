@@ -1,0 +1,36 @@
+{
+    "name": "ms/architecture-lab",
+    "description": "Architecture sandbox with production-oriented PHP examples.",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": "^8.3"
+    },
+    "require-dev": {
+        "phpstan/phpstan": "^2.1",
+        "friendsofphp/php-cs-fixer": "^3.64"
+    },
+    "autoload": {
+        "psr-4": {
+            "ArchitectureLab\\": "src/"
+        },
+        "classmap": [
+            "patterns/"
+        ]
+    },
+    "scripts": {
+        "composer:validate": "composer validate --strict",
+        "lint": "find src patterns scripts -name '*.php' -print0 | xargs -0 -n1 php -l",
+        "cs": "php-cs-fixer fix --diff --verbose --allow-risky=yes",
+        "cs:check": "php-cs-fixer fix --dry-run --diff --verbose --allow-risky=yes",
+        "analyse": "phpstan analyse",
+        "smoke": "php scripts/smoke.php",
+        "check": [
+            "@composer:validate",
+            "@lint",
+            "@cs:check",
+            "@analyse",
+            "@smoke"
+        ]
+    }
+}

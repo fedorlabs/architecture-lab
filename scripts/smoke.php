@@ -1,0 +1,67 @@
+<?php
+
+declare(strict_types=1);
+
+require_once __DIR__ . '/../vendor/autoload.php';
+
+use ArchitectureLab\Modules\Notifications\NotificationLog;
+use ArchitectureLab\Modules\Orders\Order;
+use ArchitectureLab\Modules\Payments\PaymentCommand;
+use ArchitectureLab\Patterns\ChainOfResponsibility\Production\CustomerIsAllowedRule;
+use ArchitectureLab\Patterns\ChainOfResponsibility\Production\FailurePolicy;
+use ArchitectureLab\Patterns\ChainOfResponsibility\Production\HasItemsRule;
+use ArchitectureLab\Patterns\ChainOfResponsibility\Production\OrderValidationPipeline;
+use ArchitectureLab\Patterns\ChainOfResponsibility\Production\PositiveTotalRule;
+use ArchitectureLab\Patterns\ChainOfResponsibility\Production\RiskCustomerRule;
+use ArchitectureLab\Patterns\Factory\Production\CardGateway;
+use ArchitectureLab\Patterns\Factory\Production\CryptoGateway;
+use ArchitectureLab\Patterns\Factory\Production\PaymentFactory;
+use ArchitectureLab\Patterns\Factory\Production\PaymentGatewayRegistry;
+use ArchitectureLab\Patterns\Observer\Production\AuditLogSubscriber;
+use ArchitectureLab\Patterns\Observer\Production\EventBus;
+use ArchitectureLab\Patterns\Observer\Production\OrderCreated;
+use ArchitectureLab\Patterns\Strategy\Production\BlackFridayDiscount;
+use ArchitectureLab\Patterns\Strategy\Production\ConfiguredDiscountCalculator;
+use ArchitectureLab\Patterns\Strategy\Production\DiscountRegistry;
+use ArchitectureLab\Patterns\Strategy\Production\VipDiscount;
+
+$order = new Order('ord_1001', 10_000, 'vip', false);
+
+$validation_pipeline = new OrderValidationPipeline(
+    [
+        new HasItemsRule(),
+        new PositiveTotalRule(),
+        new CustomerIsAllowedRule(),
+        new RiskCustomerRule(),
+    ],
+    FailurePolicy::CollectAll,
+);
+
+$discount_registry = new DiscountRegistry([
+    new VipDiscount(),
+    new BlackFridayDiscount(),
+]);
+
+$discount_calculator = new ConfiguredDiscountCalculator(
+    $discount_registry,
+    ['vip', 'black_friday'],
+);
+
+$payment_registry = new PaymentGatewayRegistry([
+    new CardGateway(),
+    new CryptoGateway(),
+]);
+
+$payment_factory = new PaymentFactory($payment_registry);
+$payment_processor = $payment_factory->create(new PaymentCommand('card', $order->total()));
+
+$notification_log = new NotificationLog();
+$event_bus = new EventBus([
+    new AuditLogSubscriber($notification_log),
+]);
+$event_bus->dispatch(new OrderCreated($order->id()));
+
+echo 'discount=' . $discount_calculator->calculate($order) . PHP_EOL;
+echo 'validation=' . ($validation_pipeline->validate($order)->isValid() ? 'valid' : 'invalid') . PHP_EOL;
+echo 'payment=' . $payment_processor->process(new PaymentCommand('card', $order->total())) . PHP_EOL;
+echo 'events=' . implode(',', $notification_log->messages()) . PHP_EOL;

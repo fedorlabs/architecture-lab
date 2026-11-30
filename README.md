@@ -1,5 +1,9 @@
 # architecture-lab
 
+[![CI](https://github.com/fedorlabs/architecture-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/fedorlabs/architecture-lab/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![PHP 8.3](https://img.shields.io/badge/PHP-8.3-777BB4.svg)](Dockerfile)
+
 Архитектурная песочница на PHP 8.3: реальные бизнес-сценарии, эволюция решений и trade-offs, а не каталог паттернов ради паттернов.
 
 ## Идея

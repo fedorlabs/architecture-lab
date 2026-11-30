@@ -34,5 +34,10 @@
             "@analyse",
             "@smoke"
         ]
+    },
+    "config": {
+        "platform": {
+            "php": "8.3"
+        }
     }
 }

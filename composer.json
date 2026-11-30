@@ -27,6 +27,12 @@
         "cs:check": "php-cs-fixer fix --dry-run --diff --verbose --allow-risky=yes",
         "analyse": "phpstan analyse",
         "smoke": "php scripts/smoke.php",
+        "sql:indexes": "php scripts/sql/01-indexes.php",
+        "sql:locking": "php scripts/sql/02-locking.php",
+        "sql": [
+            "@sql:indexes",
+            "@sql:locking"
+        ],
         "check": [
             "@composer:validate",
             "@lint",

@@ -3,7 +3,7 @@ PHP := $(DOCKER_COMPOSE) run --rm php
 K8S_NAMESPACE := architecture-lab
 K8S_IMAGE := architecture-lab:local
 
-.PHONY: build install shell composer validate lint cs cs-check analyse smoke check docker-build-ci k8s-build k8s-load-kind k8s-load-minikube k8s-check clean
+.PHONY: build install shell composer validate lint cs cs-check analyse smoke sql check docker-build-ci k8s-build k8s-load-kind k8s-load-minikube k8s-check clean
 
 build:
 	$(DOCKER_COMPOSE) build
@@ -34,6 +34,10 @@ analyse:
 
 smoke:
 	$(PHP) composer smoke
+
+sql:
+	$(DOCKER_COMPOSE) up -d --wait database
+	$(PHP) composer sql
 
 check:
 	$(PHP) composer check

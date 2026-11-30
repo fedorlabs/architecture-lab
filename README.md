@@ -25,6 +25,9 @@ patterns/
   cqrs/
   legacy-refactoring/
 
+sql/
+scripts/sql/
+
 src/Modules/
   Payments/
   Orders/
@@ -122,6 +125,10 @@ make k8s-load-kind
 make k8s-load-minikube
 ```
 
-## Roadmap
+## SQL-сценарии
 
-- SQL: индексы, блокировки, конкурентные сценарии, `EXPLAIN ANALYZE`.
+Индексы, блокировки и конкурентные сценарии на настоящей PostgreSQL — см. `sql/README.md`.
+
+```bash
+make sql
+```

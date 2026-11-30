@@ -4,9 +4,31 @@ services:
       context: .
       target: dev
     working_dir: /app
+    environment:
+      DATABASE_DSN: pgsql:host=database;port=5432;dbname=architecture_lab
+      DATABASE_USER: app
+      DATABASE_PASSWORD: app
+    depends_on:
+      database:
+        condition: service_healthy
     volumes:
       - .:/app
       - composer-cache:/tmp/composer
 
+  database:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: architecture_lab
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app
+    healthcheck:
+      test: ["CMD", "pg_isready", "-d", "architecture_lab", "-U", "app"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    volumes:
+      - database_data:/var/lib/postgresql/data
+
 volumes:
   composer-cache:
+  database_data:

@@ -4,19 +4,21 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![PHP 8.3](https://img.shields.io/badge/PHP-8.3-777BB4.svg)](Dockerfile)
 
-Архитектурная песочница на PHP 8.3: реальные бизнес-сценарии, эволюция решений и trade-offs, а не каталог паттернов ради паттернов.
+[Русская версия](README.ru.md)
 
-## Идея
+An architecture sandbox on PHP 8.3: real business scenarios, solution evolution and trade-offs — not a pattern catalog for the sake of patterns.
 
-Паттерн здесь появляется только после проблемы:
+## Idea
 
-1. `1_bad` — код еще работает, но уже плохо масштабируется.
-2. `2_simple` — минимальное исправление без лишней архитектуры.
-3. `3_production` — вариант ближе к реальному проекту: DI, registry, конфигурация, явные контракты.
+A pattern appears here only after a problem:
 
-Так проще увидеть, почему решение возникло, где оно помогает и какую цену добавляет.
+1. `1_bad` — the code still works, but no longer scales.
+2. `2_simple` — the minimal fix without extra architecture.
+3. `3_production` — closer to a real project: DI, registries, configuration, explicit contracts.
 
-## Структура
+This makes it easier to see why the solution emerged, where it helps and what price it adds.
+
+## Structure
 
 ```text
 patterns/
@@ -47,30 +49,33 @@ deploy/k8s/
 .github/workflows/
 ```
 
-## Правила примеров
+## Example rules
 
-- Бизнес-сценарий важнее названия паттерна.
-- У каждого паттерна есть README: когда использовать, когда не использовать, плюсы, минусы, стоимость поддержки.
-- Production-вариант не обязан быть “идеальным”; он показывает компромисс.
-- Если `if` проще и понятнее, паттерн не нужен.
-- DDD/CQRS/Messenger добавляются только там, где появилась реальная причина.
+- The business scenario matters more than the pattern name.
+- Every pattern has a README: when to use, when NOT to use, pros, cons, maintenance cost.
+- The production variant is not required to be "ideal"; it shows the compromise.
+- If an `if` is simpler and clearer, no pattern is needed.
+- DDD/CQRS/Messenger are added only where a real reason appeared.
 
-## Первый набор
+Note: pattern READMEs and code comments are intentionally written in Russian —
+the project is a learning sandbox for a Russian-speaking audience.
 
-| Паттерн | Сценарий | Главная проблема |
-|---------|----------|------------------|
-| Strategy | расчет скидок заказа | рост количества бизнес-правил |
-| Factory | создание платежного метода | размазывание `new` и `match` по приложению |
-| Observer | реакции на `OrderCreated` | независимые side effects после заказа |
-| Chain of Responsibility | валидация заказа перед оплатой | рост независимых проверок и разные failure policies |
-| Decorator | отправка писем с логированием, метриками и защитой от дублей | cross-cutting логика расползается по сервису |
-| Messenger | асинхронные side effects после заказа | checkout ждет письма и счета, падает вместе с ними |
-| CQRS | разделение записи и чтения заказов | отчеты конфликтуют с инвариантами write-модели |
-| Legacy refactoring | путь от толстого контроллера к production-модулю | checkout разросся и не тестируется по частям |
+## Pattern catalog
 
-## Запуск
+| Pattern | Scenario | Core problem |
+|---------|----------|--------------|
+| Strategy | order discount calculation | growing number of business rules |
+| Factory | payment method creation | `new` and `match` scattered across the app |
+| Observer | reactions to `OrderCreated` | independent side effects after checkout |
+| Chain of Responsibility | order validation before payment | growing independent checks with different failure policies |
+| Decorator | mail sending with logging, metrics and deduplication | cross-cutting logic spread across the service |
+| Messenger | async side effects after checkout | checkout waits for mail and invoices, fails with them |
+| CQRS | separating order writes and reads | reports conflict with write-model invariants |
+| Legacy refactoring | path from a fat controller to a production module | checkout grew untestable piece by piece |
 
-Через Docker:
+## Running
+
+Via Docker:
 
 ```bash
 make build
@@ -78,9 +83,9 @@ make install
 make check
 ```
 
-Docker-контур использует PHP 8.3 CLI и является основным способом проверки проекта.
+The Docker setup uses PHP 8.3 CLI and is the primary way to verify the project.
 
-Локально:
+Locally:
 
 ```bash
 composer dump-autoload
@@ -89,13 +94,13 @@ composer check
 
 ## Quality gates
 
-- `composer lint` — syntax check всех PHP-файлов.
-- `composer cs:check` — проверка форматирования PHP-CS-Fixer.
-- `composer cs` — автоматическое форматирование.
-- `composer analyse` — PHPStan на максимальном уровне.
-- `composer smoke` — быстрый production-flow сценарий.
+- `composer lint` — syntax check of all PHP files.
+- `composer cs:check` — PHP-CS-Fixer formatting check.
+- `composer cs` — automatic formatting.
+- `composer analyse` — PHPStan at max level.
+- `composer smoke` — a quick production-flow scenario.
 
-Через Docker доступны те же проверки:
+The same checks are available via Docker:
 
 - `make cs`
 - `make cs-check`
@@ -105,33 +110,33 @@ composer check
 
 ## CI
 
-CI описан через GitHub Actions:
+CI is defined in GitHub Actions:
 
 ```text
 .github/workflows/ci.yml
 ```
 
-Pipeline собирает Docker image на PHP 8.3 и запускает `composer check`.
+The pipeline builds a PHP 8.3 Docker image and runs `composer check`.
 
 ## Kubernetes
 
-Kubernetes-контур лежит в `deploy/k8s/` и намеренно оформлен как `Job`, а не `Deployment`: у проекта пока нет HTTP-сервиса.
+The Kubernetes setup lives in `deploy/k8s/` and is intentionally shaped as a `Job`, not a `Deployment`: the project has no HTTP service yet.
 
 ```bash
 make k8s-build
 make k8s-check
 ```
 
-Для `kind`/`minikube` локальный image нужно загрузить в cluster:
+For `kind`/`minikube` the local image must be loaded into the cluster:
 
 ```bash
 make k8s-load-kind
 make k8s-load-minikube
 ```
 
-## SQL-сценарии
+## SQL scenarios
 
-Индексы, блокировки и конкурентные сценарии на настоящей PostgreSQL — см. `sql/README.md`.
+Indexes, locking and concurrency scenarios on real PostgreSQL — see `sql/README.md`.
 
 ```bash
 make sql

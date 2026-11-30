@@ -23,6 +23,7 @@ patterns/
   decorator/
   messenger/
   cqrs/
+  legacy-refactoring/
 
 src/Modules/
   Payments/
@@ -58,6 +59,7 @@ deploy/k8s/
 | Decorator | отправка писем с логированием, метриками и защитой от дублей | cross-cutting логика расползается по сервису |
 | Messenger | асинхронные side effects после заказа | checkout ждет письма и счета, падает вместе с ними |
 | CQRS | разделение записи и чтения заказов | отчеты конфликтуют с инвариантами write-модели |
+| Legacy refactoring | путь от толстого контроллера к production-модулю | checkout разросся и не тестируется по частям |
 
 ## Запуск
 
@@ -123,4 +125,3 @@ make k8s-load-minikube
 ## Roadmap
 
 - SQL: индексы, блокировки, конкурентные сценарии, `EXPLAIN ANALYZE`.
-- Legacy refactoring: controller -> service -> strategy/factory/events -> production module.

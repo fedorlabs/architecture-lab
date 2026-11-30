@@ -27,6 +27,7 @@ use ArchitectureLab\Patterns\Factory\Production\CardGateway;
 use ArchitectureLab\Patterns\Factory\Production\CryptoGateway;
 use ArchitectureLab\Patterns\Factory\Production\PaymentFactory;
 use ArchitectureLab\Patterns\Factory\Production\PaymentGatewayRegistry;
+use ArchitectureLab\Patterns\LegacyRefactoring\Patterns\CheckoutFlow;
 use ArchitectureLab\Patterns\Messenger\Production\InvoiceGenerationRequested;
 use ArchitectureLab\Patterns\Messenger\Production\MessengerFactory;
 use ArchitectureLab\Patterns\Messenger\Production\OrderConfirmationRequested;
@@ -116,6 +117,10 @@ $board_statuses = array_map(static fn (OrderListItem $item): string => $item->st
 /** @var list<OrderListItem> $active_items */
 $active_items = $cqrs->queryBus->ask(new GetOrderListQuery(WriteOrder::STATUS_PLACED));
 
+// Финальная форма legacy-рефакторинга: тот же checkout поверх production-контрактов.
+$checkout_flow = new CheckoutFlow($validation_pipeline, $discount_calculator, $payment_factory, $event_bus);
+$checkout_result = $checkout_flow->checkout($order, new PaymentCommand('card', $order->total()));
+
 echo 'discount=' . $discount_calculator->calculate($order) . PHP_EOL;
 echo 'validation=' . ($validation_pipeline->validate($order)->isValid() ? 'valid' : 'invalid') . PHP_EOL;
 echo 'payment=' . $payment_processor->process(new PaymentCommand('card', $order->total())) . PHP_EOL;
@@ -124,3 +129,4 @@ echo 'events=' . implode(',', $notification_log->messages()) . PHP_EOL;
 echo 'symfony_events=' . implode(',', $symfony_log->messages()) . PHP_EOL;
 echo 'messenger=' . implode(',', $messenger_log->messages()) . PHP_EOL;
 echo 'cqrs=' . implode(',', $board_statuses) . ',active=' . count($active_items) . PHP_EOL;
+echo 'checkout=' . $checkout_result . PHP_EOL;

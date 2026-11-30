@@ -1,4 +1,4 @@
-FROM php:8.3-cli AS base
+FROM php:8.5-cli AS base
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
